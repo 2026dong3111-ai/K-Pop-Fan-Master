@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IDOL QUIZ APP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: #eef1f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        button {
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        /* 모바일 앱 프레임 */
+        #appShell {
+            width: 100%;
+            max-width: 460px;
+            height: 100%;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+            overflow: hidden;
+        }
+
+        /* 메인 탭 컨테이너 */
+        #mainTabView {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* 상단 헤더 */
+        .app-header {
+            padding: 18px 20px 12px;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #ec4899, #7c3aed);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 16px;
+            box-shadow: 0 4px 10px rgba(236, 72, 153, 0.25);
+        }
+        .logo-text {
+            font-weight: 900;
+            font-size: 20px;
+            color: #0f172a;
+            letter-spacing: -0.5px;
+        }
+        .sound-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+        .sound-btn:active {
+            background: #e2e8f0;
+        }
+
+        /* 스크롤 영역 */
+        .tab-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 20px 90px;
+            scrollbar-width: none;
+        }
+        .tab-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* 상단 랜덤 배너 */
+        .random-banner {
+            margin-top: 8px;
+            margin-bottom: 24px;
+            padding: 20px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #7c3aed, #ec4899);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 24px rgba(236, 72, 153, 0.25);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        .random-banner:active {
+            transform: scale(0.98);
+        }
+        .banner-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.22);
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .banner-title {
+            font-size: 18px;
+            font-weight: 900;
+            line-height: 1.3;
+        }
+        .banner-sub {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.85);
+            margin-top: 3px;
+        }
+        .banner-emoji {
+            font-size: 38px;
+        }
+
+        /* 섹션 헤더 */
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #1e293b;
+        }
+        .section-hint {
+            font-size: 12px;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        /* 아이돌 카드 리스트 */
+        .idol-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .idol-card {
+            padding: 15px 16px;
+            border-radius: 20px;
+            background: #ffffff;
+            border: 1px solid #f1f5f9;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        .idol-card:active {
+            transform: scale(0.98);
+            background: #f8fafc;
+        }
+        .idol-card-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .idol-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .idol-name {
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .idol-desc {
+            font-size: 12px;
+            color: #94a3b8;
+            font-weight: 500;
+            margin-top: 3px;
+        }
+        .idol-arrow {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+        }
+
+        /* 하단 내비게이션 탭바 */
+        .bottom-nav {
+            height: 64px;
+            background: #ffffff;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-shrink: 0;
+            z-index: 10;
+            padding: 0 16px;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 96px;
+            padding: 4px 0;
+            color: #94a3b8;
+            gap: 2px;
+        }
+        .nav-item.active {
+            color: #db2777;
+        }
+        .nav-item span {
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        /* 바텀 시트 (옵션 설정 팝업) */
+        .sheet-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            z-index: 30;
+            backdrop-filter: blur(2px);
+        }
+        @keyframes sheetUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .bottom-sheet {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border-top-left-radius: 30px;
+            border-top-right-radius: 30px;
+            padding: 20px 24px 28px;
+            z-index: 40;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.15);
+            animation: sheetUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .sheet-handle {
+            width: 40px;
+            height: 5px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            margin: 0 auto 18px;
+        }
+        .sheet-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+        }
+        .sheet-idol-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sheet-emoji {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            background: #fdf2f8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .sheet-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #ec4899;
+        }
+        .sheet-title {
+            font-size: 19px;
+            font-weight: 900;
+            color: #0f172a;
+        }
+        .close-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: #64748b;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .opt-group {
+            margin-bottom: 20px;
+        }
+        .opt-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .opt-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: #64748b;
+        }
+        .diff-hint {
+            font-size: 11px;
+            font-weight: 700;
+            color: #db2777;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        .chip-btn {
+            padding: 12px 4px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 700;
+            font-size: 13px;
+            transition: all 0.15s ease;
+        }
+        .chip-btn.selected {
+            border: 2px solid #ec4899;
+            background: #fdf2f8;
+            color: #db2777;
+            font-weight: 800;
+        }
+        .primary-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 18px;
+            background: #0f172a;
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 16px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+            margin-top: 6px;
+        }
+        .primary-btn:active {
+            background: #1e293b;
+            transform: scale(0.98);
+        }
+
+        /* 풀스크린 퀴즈 플레이 화면 */
+        .fullscreen-view {
+            position: absolute;
+            inset: 0;
+            background: #ffffff;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .quiz-top-bar {
+            padding: 18px 20px 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .progress-track {
+            flex: 1;
+            height: 10px;
+            background: #f1f5f9;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #ec4899;
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+        .progress-num {
+            font-size: 12px;
+            font-weight: 900;
+            color: #64748b;
+        }
+        .status-bar {
+            padding: 6px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .timer-pill {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            color: #64748b;
+        }
+        .timer-pill.active {
+            background: #fdf2f8;
+            color: #db2777;
+        }
+        .timer-pill.danger {
+            background: #ffe4e6;
+            color: #e11d48;
+        }
+        .quiz-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 22px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .quiz-tag {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: #fdf2f8;
+            color: #db2777;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+        .question-text {
+            font-size: 21px;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1.4;
+            margin-bottom: 24px;
+            word-break: keep-all;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .quiz-opt {
+            width: 100%;
+            padding: 15px 16px;
+            border-radius: 18px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            text-align: left;
+            font-weight: 700;
+            font-size: 15px;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.15s ease;
+        }
+        .quiz-opt:active:not(:disabled) {
+            background: #f1f5f9;
+        }
+        .quiz-opt.correct {
+            background: #ecfdf5;
+            border: 2px solid #10b981;
+            color: #047857;
+            font-weight: 800;
+        }
+        .quiz-opt.wrong {
+            background: #fff1f2;
+            border: 2px solid #f43f5e;
+            color: #be123c;
+            font-weight: 800;
+        }
+        .quiz-opt.dimmed {
+            background: #f8fafc;
+            border: 1px solid #f1f5f9;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+        .opt-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            font-size: 12px;
+            font-weight: 900;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* 해설 박스 */
+        .feedback-box {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 18px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+        .fb-head {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+        .fb-title {
+            font-size: 15px;
+            font-weight: 900;
+        }
+        .fb-desc {
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.45;
+            margin-bottom: 14px;
+            word-break: keep-all;
+        }
+        .next-btn {
+            width: 100%;
+            padding: 13px;
+            border-radius: 14px;
+            background: #0f172a;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        /* 결과 화면 */
+        .result-view {
+            padding: 28px 24px;
+            justify-content: space-between;
+            text-align: center;
+        }
+        .result-card {
+            margin-top: 28px;
+            padding: 24px;
+            border-radius: 26px;
+            background: #f8fafc;
+            border: 1px solid #f1f5f9;
+        }
+        .result-score {
+            font-size: 38px;
+            font-weight: 900;
+            color: #0f172a;
+            margin-top: 4px;
+        }
+
+        /* 내 기록 카드 */
+        .record-card {
+            padding: 16px;
+            border-radius: 18px;
+            background: #f8fafc;
+            border: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .record-badge {
+            padding: 6px 12px;
+            border-radius: 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            font-weight: 900;
+            font-size: 14px;
+            color: #db2777;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="appShell">
+
+        <!-- 1. 메인 탭 화면 -->
+        <div id="mainTabView">
+            <header class="app-header">
+                <div class="logo-wrap">
+                    <span class="logo-badge">Q</span>
+                    <span class="logo-text">아이돌퀴즈</span>
+                </div>
+                <button onclick="toggleSound()" class="sound-btn" aria-label="효과음 전환">
+                    <span id="soundIcon">🔊</span>
+                </button>
+            </header>
+
+            <!-- 홈 탭 -->
+            <div id="tabHome" class="tab-scroll">
+                <div onclick="openSheet('all')" class="random-banner">
+                    <div>
+                        <span class="banner-tag">전체 랜덤 도전</span>
+                        <h2 class="banner-title">K-POP 종합 퀴즈 풀기</h2>
+                        <p class="banner-sub">전 그룹 랜덤 문제에 도전해보세요!</p>
+                    </div>
+                    <span class="banner-emoji">🎲</span>
+                </div>
+
+                <div class="section-head">
+                    <h3 class="section-title">아이돌 선택</h3>
+                    <span class="section-hint">터치해서 바로 풀기</span>
+                </div>
+
+                <div id="idolCardList" class="idol-list"></div>
+            </div>
+
+            <!-- 내 기록 탭 -->
+            <div id="tabHistory" class="tab-scroll hidden">
+                <h2 style="font-size: 20px; font-weight: 900; color: #0f172a; margin: 8px 0 16px;">내 퀴즈 기록</h2>
+                <div id="historyList" class="idol-list">
+                    <div style="padding: 60px 0; text-align: center; color: #94a3b8; font-size: 14px; line-height: 1.6;">
+                        아직 푼 퀴즈가 없어요.<br>홈에서 아이돌을 선택해 문제를 풀어보세요!
+                    </div>
+                </div>
+            </div>
+
+            <!-- 하단 앱 내비게이션 바 -->
+            <nav class="bottom-nav">
+                <button onclick="switchTab('home')" id="navHome" class="nav-item active">
+                    <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3L4 9v12h5v-7h6v7h5V9l-8-6z"/></svg>
+                    <span>홈</span>
+                </button>
+                <button onclick="switchTab('history')" id="navHistory" class="nav-item">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                    <span>내 기록</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- 2. 바텀 시트 (난이도 & 문제 수 선택) -->
+        <div id="bottomSheetBackdrop" onclick="closeSheet()" class="sheet-backdrop hidden"></div>
+        <div id="bottomSheet" class="bottom-sheet hidden">
+            <div class="sheet-handle"></div>
+
+            <div class="sheet-head">
+                <div class="sheet-idol-info">
+                    <div id="sheetEmoji" class="sheet-emoji">💜</div>
+                    <div>
+                        <p class="sheet-label">선택한 그룹</p>
+                        <h3 id="sheetName" class="sheet-title">방탄소년단</h3>
+                    </div>
+                </div>
+                <button onclick="closeSheet()" class="close-circle">✕</button>
+            </div>
+
+            <div class="opt-group">
+                <div class="opt-label-row">
+                    <span class="opt-label">난이도 설정</span>
+                    <span id="diffRuleHint" class="diff-hint">⏱️ 15초 제한 · 팬덤 상식 퀴즈</span>
+                </div>
+                <div class="grid-3">
+                    <button onclick="selectDiff('easy')" id="btn-diff-easy" class="chip-btn">🌱 쉬움</button>
+                    <button onclick="selectDiff('normal')" id="btn-diff-normal" class="chip-btn selected">🔥 보통</button>
+                    <button onclick="selectDiff('hard')" id="btn-diff-hard" class="chip-btn">👑 어려움</button>
+                </div>
+            </div>
+
+            <div class="opt-group">
+                <div class="opt-label-row">
+                    <span class="opt-label">문제 개수</span>
+                </div>
+                <div class="grid-4">
+                    <button onclick="selectCount(3)" id="btn-cnt-3" class="chip-btn">3문제</button>
+                    <button onclick="selectCount(5)" id="btn-cnt-5" class="chip-btn selected">5문제</button>
+                    <button onclick="selectCount(7)" id="btn-cnt-7" class="chip-btn">7문제</button>
+                    <button onclick="selectCount(10)" id="btn-cnt-10" class="chip-btn">10문제</button>
+                </div>
+            </div>
+
+            <button onclick="startQuiz()" class="primary-btn">퀴즈 시작하기</button>
+        </div>
+
+        <!-- 3. 풀스크린 퀴즈 플레이 화면 -->
+        <div id="quizPlayView" class="fullscreen-view hidden">
+            <div class="quiz-top-bar">
+                <button onclick="exitQuiz()" class="close-circle" style="width: 36px; height: 36px; color: #334155;">✕</button>
+                <div class="progress-track">
+                    <div id="quizProgressBar" class="progress-fill" style="width: 20%"></div>
+                </div>
+                <span class="progress-num"><span id="curNum" style="color: #db2777;">1</span>/<span id="totNum">5</span></span>
+            </div>
+
+            <div id="quizStatusBar" class="status-bar">
+                <div id="heartsDisplay" style="color: #f43f5e;">❤️ 무제한</div>
+                <div id="timerDisplay" class="timer-pill">⏱️ 시간 무제한</div>
+            </div>
+
+            <div class="quiz-body">
+                <div>
+                    <span id="quizTag" class="quiz-tag">방탄소년단 · 보통</span>
+                    <h2 id="questionText" class="question-text">질문이 표시됩니다.</h2>
+                    <div id="optionsContainer" class="options-list"></div>
+                </div>
+
+                <div id="feedbackBox" class="feedback-box hidden">
+                    <div class="fb-head">
+                        <span id="fbEmoji" style="font-size: 18px;">⭕</span>
+                        <h4 id="fbTitle" class="fb-title" style="color: #059669;">정답이에요!</h4>
+                    </div>
+                    <p id="fbDesc" class="fb-desc">해설 내용</p>
+                    <button id="nextBtn" onclick="nextQuestion()" class="next-btn">다음 문제</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. 퀴즈 결과 화면 -->
+        <div id="quizResultView" class="fullscreen-view result-view hidden">
+            <div style="padding-top: 24px;">
+                <div id="resEmoji" style="font-size: 64px; margin-bottom: 14px;">👑</div>
+                <span id="resBadge" class="quiz-tag">만점 달성!</span>
+                <h2 style="font-size: 24px; font-weight: 900; color: #0f172a;">퀴즈 완료</h2>
+                <p id="resSub" style="font-size: 14px; color: #64748b; margin-top: 6px;">결과 메시지</p>
+
+                <div class="result-card">
+                    <p style="font-size: 12px; font-weight: 700; color: #94a3b8;">최종 점수</p>
+                    <div class="result-score">
+                        <span id="resScore" style="color: #db2777;">5</span> / <span id="resTotal">5</span>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="finishToHome()" class="primary-btn">홈으로 돌아가기</button>
+        </div>
+
+    </div>
+
+    <script>
+        // 아이돌 그룹 목록 데이터 (인라인 배경색 포함)
+        const IDOLS = [
+            { id: 'bts', name: '방탄소년단 (BTS)', emoji: '💜', bgColor: '#f3e8ff', desc: '아미(ARMY) · 7인조 보이그룹' },
+            { id: 'newjeans', name: '뉴진스 (NewJeans)', emoji: '🐰', bgColor: '#e0f2fe', desc: '버니즈(Bunnies) · 5인조 걸그룹' },
+            { id: 'ive', name: '아이브 (IVE)', emoji: '🦢', bgColor: '#ffe4e6', desc: '다이브(DIVE) · 6인조 걸그룹' },
+            { id: 'aespa', name: '에스파 (aespa)', emoji: '👽', bgColor: '#e0e7ff', desc: '마이(MY) · 4인조 걸그룹' },
+            { id: 'seventeen', name: '세븐틴 (SEVENTEEN)', emoji: '💎', bgColor: '#cffafe', desc: '캐럿(CARAT) · 13인조 보이그룹' },
+            { id: 'blackpink', name: '블랙핑크 (BLACKPINK)', emoji: '🖤', bgColor: '#fce7f3', desc: '블링크(BLINK) · 4인조 걸그룹' },
+            { id: 'lesserafim', name: '르세라핌 (LE SSERAFIM)', emoji: '🪽', bgColor: '#f1f5f9', desc: '피어나(FEARNOT) · 5인조 걸그룹' },
+            { id: 'boynextdoor', name: '보이넥스트도어 (BOYNEXTDOOR)', emoji: '🚪', bgColor: '#fef3c7', desc: '원도어(ONEDOOR) · 6인조 보이그룹' },
+            { id: 'illit', name: '아일릿 (ILLIT)', emoji: '✨', bgColor: '#fce7f3', desc: '글릿(GLLIT) · 5인조 걸그룹' }
+        ];
+
+        // 난이도별 퀴즈 문제 은행
+        const QUIZZES = [
+            // ================= BTS =================
+            { idol: 'bts', diff: 'easy', q: '방탄소년단(BTS)의 공식 팬덤 이름은?', options: ['아미 (ARMY)', '블링크 (BLINK)', '캐럿 (CARAT)', '버니즈 (Bunnies)'], ans: 0, exp: '방탄소년단의 공식 팬덤명은 아미(ARMY)입니다.' },
+            { idol: 'bts', diff: 'easy', q: '방탄소년단의 리더는 누구인가요?', options: ['RM', '진', '슈가', '정국'], ans: 0, exp: 'RM(김남준)이 리더를 맡고 있습니다.' },
+            { idol: 'bts', diff: 'easy', q: '방탄소년단은 총 몇 명의 멤버로 구성되어 있나요?', options: ['7명', '5명', '6명', '8명'], ans: 0, exp: 'RM, 진, 슈가, 제이홉, 지민, 뷔, 정국 총 7명입니다.' },
+            { idol: 'bts', diff: 'easy', q: '다음 중 방탄소년단의 노래가 아닌 것은?', options: ['Next Level', 'Dynamite', 'Butter', '봄날'], ans: 0, exp: 'Next Level은 에스파의 대표곡입니다.' },
+            { idol: 'bts', diff: 'easy', q: '방탄소년단을 상징하는 대표 색깔은?', options: ['보라색', '노란색', '초록색', '주황색'], ans: 0, exp: '"보라해"라는 유행어가 있을 만큼 보라색이 상징색입니다.' },
+            { idol: 'bts', diff: 'easy', q: '방탄소년단의 막내 멤버는?', options: ['정국', '뷔', '지민', '진'], ans: 0, exp: '1997년생 정국이 막내입니다.' },
+            { idol: 'bts', diff: 'easy', q: '방탄소년단 공식 응원봉의 이름은?', options: ['아미밤', '캐럿봉', '에리디봉', '너블봉'], ans: 0, exp: '공식 응원봉 이름은 아미밤입니다.' },
+            { idol: 'bts', diff: 'easy', q: '방탄소년단 멤버 중 맏형은 누구인가요?', options: ['진', '슈가', 'RM', '제이홉'], ans: 0, exp: '1992년생 진(김석진)이 맏형입니다.' },
+            { idol: 'bts', diff: 'easy', q: '한국 가수 최초 빌보드 Hot 100 1위를 차지한 영어 곡은?', options: ['Dynamite', 'DNA', 'IDOL', 'FAKE LOVE'], ans: 0, exp: 'Dynamite로 빌보드 Hot 100 첫 1위를 달성했습니다.' },
+            { idol: 'bts', diff: 'easy', q: '방탄소년단 자체 예능 프로그램 이름은?', options: ['달려라 방탄', '고잉 방탄', '방탄 클럽', '무한 방탄'], ans: 0, exp: '자체 예능 이름은 "달려라 방탄"입니다.' },
+
+            { idol: 'bts', diff: 'normal', q: '방탄소년단의 정확한 데뷔 날짜는?', options: ['2013년 6월 13일', '2012년 5월 13일', '2014년 6월 13일', '2013년 7월 9일'], ans: 0, exp: '2013년 6월 13일 싱글 2 COOL 4 SKOOL로 데뷔했습니다.' },
+            { idol: 'bts', diff: 'normal', q: '멤버 뷔(V)의 본명은 무엇인가요?', options: ['김태형', '박지민', '민윤기', '정호석'], ans: 0, exp: '뷔의 본명은 김태형입니다.' },
+            { idol: 'bts', diff: 'normal', q: '멤버 슈가(SUGA)가 솔로 활동 시 사용하는 또 다른 활동명은?', options: ['Agust D', 'D-Boy', 'Min Suga', 'Gloss'], ans: 0, exp: 'Daegu Town과 SUGA를 거꾸로 한 Agust D를 사용합니다.' },
+            { idol: 'bts', diff: 'normal', q: '방탄소년단 멤버 중 동갑내기(95년생) 친구 조합은?', options: ['지민 & 뷔', 'RM & 제이홉', '진 & 슈가', '정국 & 뷔'], ans: 0, exp: '지민과 뷔는 1995년생 동갑내기(구오즈)입니다.' },
+            { idol: 'bts', diff: 'normal', q: '화양연화 시리즈 앨범 수록곡이 아닌 것은?', options: ['피 땀 눈물', 'I NEED U', '쩔어', '불타오르네'], ans: 0, exp: '피 땀 눈물은 정규 2집 WINGS의 타이틀곡입니다.' },
+            { idol: 'bts', diff: 'normal', q: '멤버 RM의 고향은 어디인가요?', options: ['경기도 일산', '부산광역시', '대구광역시', '광주광역시'], ans: 0, exp: 'RM은 경기도 고양시 일산 출신입니다.' },
+            { idol: 'bts', diff: 'normal', q: '가사 빈칸: "보고 싶다 이렇게 말하니까 더 ___"', options: ['보고 싶다', '그리워진다', '생각이 난다', '눈물이 난다'], ans: 0, exp: '봄날의 도입부 가사는 "보고 싶다 이렇게 말하니까 더 보고 싶다"입니다.' },
+            { idol: 'bts', diff: 'normal', q: '멤버 제이홉의 본명은?', options: ['정호석', '김남준', '김석진', '전정국'], ans: 0, exp: '제이홉의 본명은 정호석입니다.' },
+            { idol: 'bts', diff: 'normal', q: '방탄소년단이 유엔(UN) 총회에서 연설한 연도는?', options: ['2018년', '2016년', '2015년', '2023년'], ans: 0, exp: '2018년 제73차 유엔총회에서 RM이 대표로 연설했습니다.' },
+            { idol: 'bts', diff: 'normal', q: '멤버 정국과 지민의 공통적인 고향 도시는?', options: ['부산', '대구', '광주', '대전'], ans: 0, exp: '지민과 정국 모두 부산광역시 출신입니다.' },
+
+            { idol: 'bts', diff: 'hard', q: '데뷔곡 No More Dream에서 지민의 복근 공개 킬링파트 가사는?', options: ['야 니 꿈은 뭐니', '거짓말이야 넌', '학교를 때려치워', '내 꿈은 가수야'], ans: 0, exp: '"야 니 꿈은 뭐니"가 대표 킬링파트입니다.' },
+            { idol: 'bts', diff: 'hard', q: '멤버 뷔가 "보라해"라는 말을 처음 만들어낸 팬미팅 연도는?', options: ['2016년 (머스터 3기)', '2018년 (머스터 4기)', '2015년 (머스터 2기)', '2019년 (머스터 5기)'], ans: 0, exp: '2016년 11월 13일 BTS 3RD MUSTER에서 처음 언급했습니다.' },
+            { idol: 'bts', diff: 'hard', q: '곡 초성 퀴즈: "ㅍ ㄸ ㄴ ㅁ" (2016년 발매)', options: ['피 땀 눈물', '팔도강산', '표정관리', '편지한통'], ans: 0, exp: '정규 2집 WINGS 타이틀곡 "피 땀 눈물"입니다.' },
+            { idol: 'bts', diff: 'hard', q: 'RM이 데뷔 전 언더그라운드 힙합 씬에서 쓰던 예명은?', options: ['Runch Randa', 'Gloss', 'Smile Hoya', 'Rap King'], ans: 0, exp: 'RM은 런치란다(Runch Randa)로 활동했습니다.' },
+            { idol: 'bts', diff: 'hard', q: '멤버 진이 직접 작사·작곡하여 팬들에게 공개한 자작곡이 아닌 것은?', options: ['Still With You', '이 밤', 'Abyss', '슈퍼 참치'], ans: 0, exp: 'Still With You는 정국의 자작곡입니다.' },
+            { idol: 'bts', diff: 'hard', q: '다음 중 방탄소년단 노래 제목이 가장 긴 곡은?', options: ['작은 것들을 위한 시 (Boy With Luv)', '피 땀 눈물', '불타오르네 (FIRE)', '상남자 (Boy In Luv)'], ans: 0, exp: '작은 것들을 위한 시가 가장 깁니다.' },
+            { idol: 'bts', diff: 'hard', q: '슈가와 뷔의 고향인 대구 출신 조합을 팬들이 부르는 애칭은?', options: ['대구즈', '부산즈', '일산즈', '구오즈'], ans: 0, exp: '슈가와 뷔는 대구 출신으로 대구즈라 불립니다.' },
+            { idol: 'bts', diff: 'hard', q: '앨범 "LOVE YOURSELF 轉 Tear"의 타이틀곡은?', options: ['FAKE LOVE', 'DNA', 'IDOL', 'ON'], ans: 0, exp: '轉 Tear 앨범의 타이틀곡은 FAKE LOVE입니다.' },
+            { idol: 'bts', diff: 'hard', q: '멤버 정국이 입덕 계기로 꼽은, RM의 연습생 시절 랩에 반해 선택한 소속사는?', options: ['빅히트 엔터테인먼트', 'JYP 엔터테인먼트', 'YG 엔터테인먼트', 'SM 엔터테인먼트'], ans: 0, exp: '슈퍼스타K 탈락 후 RM을 보고 빅히트를 선택했습니다.' },
+            { idol: 'bts', diff: 'hard', q: '가사 빈칸 (IDOL): "You can\'t stop me ___"', options: ['lovin\' myself', 'dancin\' tonight', 'singin\' my song', 'movin\' my body'], ans: 0, exp: '"You can\'t stop me lovin\' myself"가 후렴구 가사입니다.' },
+
+            // ================= NewJeans =================
+            { idol: 'newjeans', diff: 'easy', q: '뉴진스의 공식 팬덤 이름은?', options: ['버니즈 (Bunnies)', '다이브 (DIVE)', '마이 (MY)', '피어나 (FEARNOT)'], ans: 0, exp: '토끼에서 유래한 버니즈(Bunnies)입니다.' },
+            { idol: 'newjeans', diff: 'easy', q: '뉴진스는 총 몇 인조 그룹인가요?', options: ['5명', '4명', '6명', '7명'], ans: 0, exp: '민지, 하니, 다니엘, 해린, 혜인 5인조입니다.' },
+            { idol: 'newjeans', diff: 'easy', q: '다음 중 뉴진스의 노래가 아닌 것은?', options: ['LOVE DIVE', 'Hype Boy', 'Attention', 'Super Shy'], ans: 0, exp: 'LOVE DIVE는 아이브의 곡입니다.' },
+            { idol: 'newjeans', diff: 'easy', q: '뉴진스를 상징하는 대표 동물은?', options: ['토끼', '고양이', '강아지', '곰'], ans: 0, exp: '앨범 커버와 응원봉 모두 토끼(버니)가 상징입니다.' },
+            { idol: 'newjeans', diff: 'easy', q: '뉴진스의 공식 응원봉 이름은?', options: ['빙키봉', '아미밤', '캐럿봉', '너블봉'], ans: 0, exp: '토끼 모양의 빙키봉입니다.' },
+            { idol: 'newjeans', diff: 'easy', q: '뉴진스 멤버 중 가장 맏언니는?', options: ['민지', '하니', '다니엘', '해린'], ans: 0, exp: '2004년 5월생 민지가 맏언니입니다.' },
+            { idol: 'newjeans', diff: 'easy', q: '뉴진스 멤버 중 막내는 누구인가요?', options: ['혜인', '해린', '다니엘', '하니'], ans: 0, exp: '2008년생 혜인이 막내입니다.' },
+            { idol: 'newjeans', diff: 'easy', q: '가사 빈칸: "Cause I know what you like boy, You\'re my ___"', options: ['chemical hype boy', 'magical sweet boy', 'wonderful cute boy', 'special love boy'], ans: 0, exp: 'Hype Boy의 대표 후렴구입니다.' },
+            { idol: 'newjeans', diff: 'easy', q: '뉴진스의 데뷔 연도는?', options: ['2022년', '2021년', '2023년', '2020년'], ans: 0, exp: '2022년 7월에 데뷔했습니다.' },
+            { idol: 'newjeans', diff: 'easy', q: '미니 2집 Get Up과 콜라보한 유명 애니메이션은?', options: ['파워퍼프걸', '스폰지밥', '짱구', '톰과 제리'], ans: 0, exp: '파워퍼프걸과 콜라보했습니다.' },
+
+            { idol: 'newjeans', diff: 'normal', q: '"Ditto" 뮤직비디오 속 캠코더로 멤버들을 찍던 학생 이름은?', options: ['반희수', '강해린', '김민지', '이혜인'], ans: 0, exp: '버니즈를 한자화한 가상의 인물 반희수입니다.' },
+            { idol: 'newjeans', diff: 'normal', q: '베트남계 호주인 멤버는 누구인가요?', options: ['하니', '민지', '해린', '혜인'], ans: 0, exp: '하니는 호주 멜버른 출신 베트남계 호주인입니다.' },
+            { idol: 'newjeans', diff: 'normal', q: '티저 없이 기습 공개한 첫 데뷔곡 뮤직비디오는?', options: ['Attention', 'Hype Boy', 'Cookie', 'Hurt'], ans: 0, exp: '2022년 7월 22일 Attention 뮤직비디오를 기습 공개했습니다.' },
+            { idol: 'newjeans', diff: 'normal', q: '멤버 해린을 닮아 팬들이 부르는 대표 동물 별명은?', options: ['아기고양이', '강아지', '햄스터', '다람쥐'], ans: 0, exp: '해린은 고양이 닮은꼴로 유명합니다.' },
+            { idol: 'newjeans', diff: 'normal', q: '멤버 다니엘의 영어 이름은 무엇인가요?', options: ['Danielle Marsh', 'Hannah Pham', 'Olivia Kim', 'Chloe Lee'], ans: 0, exp: '다니엘 마쉬(모지혜)입니다.' },
+            { idol: 'newjeans', diff: 'normal', q: '뉴진스 멤버 중 공식 리더는 누구인가요?', options: ['리더가 없다', '민지', '하니', '다니엘'], ans: 0, exp: '뉴진스는 공식 리더가 없는 그룹입니다.' },
+            { idol: 'newjeans', diff: 'normal', q: '가사 빈칸 (OMG): "Oh my oh my God 예상했어 나, I was really hoping that he will ___"', options: ['come through', 'love you', 'see you', 'call me'], ans: 0, exp: 'OMG의 하니 파트 가사입니다.' },
+            { idol: 'newjeans', diff: 'normal', q: '멤버 민지의 고향은 어디인가요?', options: ['강원도 영월', '경기도 수원', '부산광역시', '인천광역시'], ans: 0, exp: '민지는 강원도 영월군 출신입니다.' },
+            { idol: 'newjeans', diff: 'normal', q: '도쿄돔 팬미팅에서 하니가 커버해 큰 화제가 된 일본 시티팝 원곡은?', options: ['푸른 산호초', '플라스틱 러브', '스테이 위드 미', '퍼스트 러브'], ans: 0, exp: '마츠다 세이코의 푸른 산호초를 커버했습니다.' },
+            { idol: 'newjeans', diff: 'normal', q: '뉴진스 자체 콘텐츠 예능의 이름은?', options: ['Jeans\' ZINE', 'New World', 'Bunny TV', 'Going Jeans'], ans: 0, exp: '자체 콘텐츠 이름은 Jeans\' ZINE입니다.' },
+
+            { idol: 'newjeans', diff: 'hard', q: '멤버 혜인이 초등학생 시절 활동했던 키즈 그룹의 이름은?', options: ['유쏘걸 (USSO Girl)', '프리티지', '쿠키즈', '리틀걸스'], ans: 0, exp: '키즈돌 유쏘걸 1기 유정이라는 예명으로 활동했습니다.' },
+            { idol: 'newjeans', diff: 'hard', q: '민지와 하니가 데뷔 전 연습생 시절 출연했던 BTS 뮤직비디오는?', options: ['Permission to Dance', 'Dynamite', 'Butter', 'Life Goes On'], ans: 0, exp: 'Permission to Dance 뮤직비디오에 출연했습니다.' },
+            { idol: 'newjeans', diff: 'hard', q: '가사 빈칸 (ETA): "내 생일 파티에 너만 못 온 그날, 혜진이가 엄청 ___"', options: ['혼났던 그날', '울었던 그날', '화냈던 그날', '웃었던 그날'], ans: 0, exp: '"혜진이가 엄청 혼났던 그날"입니다.' },
+            { idol: 'newjeans', diff: 'hard', q: 'Hype Boy 뮤직비디오는 총 몇 가지 버전으로 공개되었나요?', options: ['4가지 버전', '2가지 버전', '3가지 버전', '5가지 버전'], ans: 0, exp: '민지, 하니, 다니엘&해린, 혜인 총 4가지 버전입니다.' },
+            { idol: 'newjeans', diff: 'hard', q: '멤버 다니엘이 한국어 더빙과 OST에 참여한 디즈니 실사 영화는?', options: ['인어공주', '알라딘', '겨울왕국 2', '모아나'], ans: 0, exp: '인어공주 한국어판 에리얼 역을 맡았습니다.' },
+            { idol: 'newjeans', diff: 'hard', q: '뉴진스 멤버 중 나이가 같은 2004년생 동갑내기 조합은?', options: ['민지 & 하니', '다니엘 & 해린', '하니 & 다니엘', '해린 & 혜인'], ans: 0, exp: '민지(5월)와 하니(10월)가 2004년생 동갑입니다.' },
+            { idol: 'newjeans', diff: 'hard', q: '곡 초성 퀴즈: "ㅂ ㅂ ㄱ" (2024년 발매 더블 싱글 수록곡)', options: ['버블 검 (Bubble Gum)', '밤비 길', '별빛 길', '봄바람 길'], ans: 0, exp: 'How Sweet 싱글의 수록곡 Bubble Gum입니다.' },
+            { idol: 'newjeans', diff: 'hard', q: '멤버 하니의 베트남어 본명은?', options: ['팜 응옥 헌', '응우옌 티 민', '쩐 투이 린', '레 호앙 안'], ans: 0, exp: 'Phạm Ngọc Hân(팜 응옥 헌)입니다.' },
+            { idol: 'newjeans', diff: 'hard', q: '롤드컵(LoL 월드 챔피언십) 2023 주제곡으로 뉴진스가 부른 곡은?', options: ['GODS', 'RISE', 'Legends Never Die', 'POP/STARS'], ans: 0, exp: '2023 롤드컵 주제곡 GODS를 불렀습니다.' },
+            { idol: 'newjeans', diff: 'hard', q: '뉴진스 멤버 5명의 MBTI 중 유일하게 E(외향형)인 멤버는?', options: ['다니엘', '민지', '하니', '해린'], ans: 0, exp: '다른 멤버들이 I 성향일 때 다니엘은 ENFP로 알려져 있습니다.' },
+            { idol: 'newjeans', diff: 'easy', q: '가사 빈칸 (Super Shy): "I\'m super shy, super shy, But wait a minute while I make you ___"', options: ['mine, make you mine', 'smile, make you smile', 'shine, make you shine', 'fly, make you fly'], ans: 0, exp: 'Super Shy의 중독성 있는 후렴구 가사입니다.' },
+            { idol: 'newjeans', diff: 'easy', q: '뉴진스가 첫 번째로 발표한 겨울 시즌송이자 학창시절 감성 뮤직비디오로 화제가 된 곡은?', options: ['Ditto', 'Cookie', 'Hurt', 'Cool With You'], ans: 0, exp: 'Ditto는 2022년 12월 발매되어 신드롬급 인기를 끌었습니다.' },
+            { idol: 'newjeans', diff: 'normal', q: '뉴진스의 일본 데뷔 싱글 타이틀곡 제목은?', options: ['Supernatural', 'How Sweet', 'Right Now', 'Zero'], ans: 0, exp: '2024년 6월 Supernatural로 일본 정식 데뷔를 했습니다.' },
+            { idol: 'newjeans', diff: 'normal', q: '멤버 해린의 본명과 고향이 올바르게 짝지어진 것은?', options: ['강해린 · 서울특별시', '김해린 · 부산광역시', '강해린 · 경기도 평촌', '이해린 · 인천광역시'], ans: 0, exp: '본명은 강해린이며 서울 출신(경기도 안양 평촌 성장)입니다.' },
+            { idol: 'newjeans', diff: 'hard', q: '"Cool With You" 뮤직비디오에 깜짝 출연한 홍콩의 전설적인 배우는?', options: ['양조위', '주윤발', '유덕화', '장국영'], ans: 0, exp: '정호연과 함께 세계적인 배우 양조위가 카메오로 출연해 큰 화제가 되었습니다.' },
+            { idol: 'newjeans', diff: 'hard', q: '뉴진스 공식 유료 소통 앱의 이름은 무엇인가요?', options: ['포닝 (Phoning)', '버블 (Bubble)', '위버스 (Weverse)', '프롬 (fromm)'], ans: 0, exp: '뉴진스 전용 소통 앱은 포닝(Phoning)입니다.' },
+
+            // ================= IVE =================
+            { idol: 'ive', diff: 'easy', q: '아이브(IVE)의 공식 팬덤 이름은?', options: ['다이브 (DIVE)', '버니즈 (Bunnies)', '원스 (ONCE)', '마이 (MY)'], ans: 0, exp: 'DIVE INTO IVE에서 따온 다이브(DIVE)입니다.' },
+            { idol: 'ive', diff: 'easy', q: '아이브의 리더는 누구인가요?', options: ['안유진', '장원영', '가을', '리즈'], ans: 0, exp: '안유진이 리더를 맡고 있습니다.' },
+            { idol: 'ive', diff: 'easy', q: '아이브의 데뷔곡 제목은?', options: ['ELEVEN', 'LOVE DIVE', 'After LIKE', 'I AM'], ans: 0, exp: '2021년 12월 ELEVEN으로 데뷔했습니다.' },
+            { idol: 'ive', diff: 'easy', q: '아이브는 총 몇 인조 걸그룹인가요?', options: ['6명', '4명', '5명', '7명'], ans: 0, exp: '안유진, 가을, 레이, 장원영, 리즈, 이서 6인조입니다.' },
+            { idol: 'ive', diff: 'easy', q: '장원영이 유행시킨 초긍정 사고방식 밈은?', options: ['원영적 사고 (럭키비키)', '오히려 좋아', '중꺾마', '소확행'], ans: 0, exp: '원영적 사고(완전 럭키비키잖아)가 유행했습니다.' },
+            { idol: 'ive', diff: 'easy', q: '아이브의 막내 멤버는?', options: ['이서', '레이', '리즈', '장원영'], ans: 0, exp: '2007년생 이서가 팀의 막내입니다.' },
+            { idol: 'ive', diff: 'easy', q: '아이브 멤버 중 맏언니는 누구인가요?', options: ['가을', '안유진', '레이', '리즈'], ans: 0, exp: '2002년생 가을이 맏언니입니다.' },
+            { idol: 'ive', diff: 'easy', q: '가사 빈칸: "숨 참고 ___"', options: ['LOVE DIVE', 'I AM', 'ELEVEN', 'Baddie'], ans: 0, exp: 'LOVE DIVE의 대표 킬링파트입니다.' },
+
+            { idol: 'ive', diff: 'normal', q: '아이브 멤버 중 유일한 일본인 멤버는?', options: ['레이', '가을', '리즈', '이서'], ans: 0, exp: '레이는 일본 나고야 출신입니다.' },
+            { idol: 'ive', diff: 'normal', q: '아이브 멤버 리즈의 본명은?', options: ['김지원', '김가을', '이현서', '안유진'], ans: 0, exp: '리즈의 본명은 김지원입니다.' },
+            { idol: 'ive', diff: 'normal', q: 'After LIKE에서 샘플링한 원곡 제목은?', options: ['I Will Survive', 'Dancing Queen', 'Mamma Mia', 'Yesterday'], ans: 0, exp: '글로리아 게이너의 I Will Survive를 샘플링했습니다.' },
+            { idol: 'ive', diff: 'normal', q: '멤버 레이가 유행시킨 손가락 포즈 이름은?', options: ['리본피스', '볼하트', '고양이피스', '체리피스'], ans: 0, exp: '리본피스를 유행시켰습니다.' },
+            { idol: 'ive', diff: 'normal', q: '정규 1집에서 I AM과 더블 타이틀이었던 곡은?', options: ['Kitsch', 'Baddie', 'HEYA', 'Off The Record'], ans: 0, exp: 'Kitsch와 I AM이 더블 타이틀입니다.' },
+            { idol: 'ive', diff: 'normal', q: '안유진과 장원영이 아이브 데뷔 전 활동했던 그룹은?', options: ['아이즈원 (IZ*ONE)', '아이오아이', '케플러', '프로미스나인'], ans: 0, exp: '프로듀스48을 통해 결성된 아이즈원으로 활동했습니다.' },
+            { idol: 'ive', diff: 'normal', q: '멤버 이서의 본명은 무엇인가요?', options: ['이현서', '이서연', '김이서', '박현서'], ans: 0, exp: '이서의 본명은 이현서입니다.' },
+            { idol: 'ive', diff: 'normal', q: '가사 빈칸 (After LIKE): "내 장점이 뭔지 알아? 바로 ___"', options: ['솔직한 거야', '예쁜 거야', '당당한 거야', '귀여운 거야'], ans: 0, exp: '가을의 킬링파트 "내 장점이 뭔지 알아? 바로 솔직한 거야"입니다.' },
+
+            { idol: 'ive', diff: 'hard', q: '멤버 리즈의 고향은 대한민국의 어느 섬인가요?', options: ['제주도', '거제도', '강화도', '울릉도'], ans: 0, exp: '리즈는 제주특별자치도 출신입니다.' },
+            { idol: 'ive', diff: 'hard', q: '멤버 레이의 일본 본명은?', options: ['나오이 레이', '사토 레이', '미야와키 레이', '나카무라 레이'], ans: 0, exp: '나오이 레이(直井怜)입니다.' },
+            { idol: 'ive', diff: 'hard', q: '아이브의 2004년생 동갑내기(공포즈) 멤버 3명은?', options: ['원영, 리즈, 레이', '유진, 가을, 원영', '레이, 리즈, 이서', '유진, 원영, 이서'], ans: 0, exp: '장원영, 리즈, 레이 모두 2004년생입니다.' },
+            { idol: 'ive', diff: 'hard', q: '가사 빈칸 (I AM): "어제랑 또 다른 짜릿한 나, 두려움에 다 ___"', options: ['설레게', '빛나게', '던져버려', '맞서볼래'], ans: 0, exp: '"두려움에 다 설레게"입니다.' },
+            { idol: 'ive', diff: 'hard', q: '앨범 IVE SWITCH의 타이틀곡으로 한국풍 콘셉트를 선보인 곡은?', options: ['해야 (HEYA)', '아센디오 (Accendio)', '배디 (Baddie)', '이더 웨이 (Either Way)'], ans: 0, exp: '설화 해와 달을 모티브로 한 해야(HEYA)입니다.' },
+            { idol: 'ive', diff: 'hard', q: '안유진이 나영석 PD 예능 "뿅뿅 지구오락실"에서 얻은 별명은?', options: ['맑눈광 (맑은 눈의 광인)', '예능 천재', '안댕댕', '허당 리더'], ans: 0, exp: '맑은 눈의 광인(맑눈광) 캐릭터로 큰 인기를 끌었습니다.' },
+
+            // ================= aespa =================
+            { idol: 'aespa', diff: 'easy', q: '에스파(aespa)의 공식 팬덤 이름은?', options: ['마이 (MY)', '러비 (ReVeluv)', '시즈니 (NCTzen)', '에리 (EXO-L)'], ans: 0, exp: '가장 소중한 친구라는 뜻의 마이(MY)입니다.' },
+            { idol: 'aespa', diff: 'easy', q: '에스파의 데뷔곡 제목은?', options: ['Black Mamba', 'Next Level', 'Savage', 'Spicy'], ans: 0, exp: '2020년 Black Mamba로 데뷔했습니다.' },
+            { idol: 'aespa', diff: 'easy', q: '다음 중 에스파 멤버가 아닌 사람은?', options: ['슬기', '카리나', '윈터', '지젤'], ans: 0, exp: '슬기는 레드벨벳 멤버입니다.' },
+            { idol: 'aespa', diff: 'easy', q: '에스파의 리더는 누구인가요?', options: ['카리나', '윈터', '지젤', '닝닝'], ans: 0, exp: '카리나가 리더입니다.' },
+            { idol: 'aespa', diff: 'easy', q: '2024년 "쇠맛" 열풍을 일으킨 메가 히트곡은?', options: ['Supernova', 'Girls', 'Illusion', 'Forever'], ans: 0, exp: 'Supernova로 큰 사랑을 받았습니다.' },
+            { idol: 'aespa', diff: 'easy', q: 'Next Level에서 팔을 디귿(ㄷ) 모양으로 꺾는 춤의 가사는?', options: ['I\'m on the Next Level', '광야로 걸어가', '제껴라 제껴라', '절대적 룰을 지켜'], ans: 0, exp: 'I\'m on the Next Level 포인트 안무입니다.' },
+
+            { idol: 'aespa', diff: 'normal', q: '에스파 세계관에서 멤버들의 아바타를 부르는 이름은?', options: ['아이 (ae)', '광야', '나이비스', '싱크'], ans: 0, exp: '또 다른 자아인 아바타를 아이(ae)라고 합니다.' },
+            { idol: 'aespa', diff: 'normal', q: '멤버 닝닝의 출신 국가는?', options: ['중국', '한국', '일본', '태국'], ans: 0, exp: '닝닝은 중국 하얼빈 출신입니다.' },
+            { idol: 'aespa', diff: 'normal', q: '에스파 리더 카리나의 본명은?', options: ['유지민', '김민정', '우치나가 애리', '닝이줘'], ans: 0, exp: '카리나의 본명은 유지민입니다.' },
+            { idol: 'aespa', diff: 'normal', q: '에스파 윈터의 본명은?', options: ['김민정', '유지민', '김지원', '박수영'], ans: 0, exp: '윈터의 본명은 김민정입니다.' },
+            { idol: 'aespa', diff: 'normal', q: '에스파 세계관 속 무규칙 무정형의 공간은?', options: ['광야 (KWANGYA)', '코스모스', '넥스트', '에스파랜드'], ans: 0, exp: 'SMCU 세계관의 핵심 공간은 광야입니다.' },
+            { idol: 'aespa', diff: 'normal', q: '에스파의 막내 멤버는?', options: ['닝닝', '윈터', '지젤', '카리나'], ans: 0, exp: '2002년생 닝닝이 막내입니다.' },
+
+            { idol: 'aespa', diff: 'hard', q: '멤버 지젤의 본명은 무엇인가요?', options: ['우치나가 애리', '나카무라 애리', '사토 애리', '다나카 애리'], ans: 0, exp: '지젤의 일본 본명은 우치나가 애리입니다.' },
+            { idol: 'aespa', diff: 'hard', q: '가사 빈칸 (Supernova): "사건은 다가와 ___"', options: ['Ah Oh Ay', 'Boom Boom Pow', 'Yeah Yeah Yeah', 'Na Na Na'], ans: 0, exp: '"사건은 다가와 Ah Oh Ay"가 중독성 있는 킬링파트입니다.' },
+            { idol: 'aespa', diff: 'hard', q: '에스파 세계관에서 현실과 광야를 연결해주는 AI 조력자 캐릭터는?', options: ['나이비스 (nævis)', '블랙맘바', '아이-카리나', '코스모'], ans: 0, exp: '나이비스(nævis)입니다.' },
+            { idol: 'aespa', diff: 'hard', q: '카리나와 윈터 조합을 팬들이 부르는 애칭은?', options: ['지민정', '유김즈', '카윈즈', '천년돌'], ans: 0, exp: '본명 유지민+김민정을 합쳐 지민정이라 부릅니다.' },
+            { idol: 'aespa', diff: 'hard', q: '멤버 닝닝의 본명은?', options: ['닝이줘', '닝메이', '닝샤오', '닝웨이'], ans: 0, exp: '닝닝의 본명은 닝이줘(宁艺卓)입니다.' },
+            { idol: 'aespa', diff: 'hard', q: '정규 1집 더블 타이틀곡으로 Supernova와 함께 활동한 곡은?', options: ['Armageddon', 'Drama', 'Spicy', 'Whiplash'], ans: 0, exp: 'Supernova와 Armageddon이 정규 1집 더블 타이틀입니다.' },
+
+            // ================= SEVENTEEN =================
+            { idol: 'seventeen', diff: 'easy', q: '세븐틴의 전체 멤버 수는 몇 명인가요?', options: ['13명', '17명', '12명', '11명'], ans: 0, exp: '13명+3유닛+1팀=17이라는 의미로 총 13명입니다.' },
+            { idol: 'seventeen', diff: 'easy', q: '세븐틴의 공식 팬덤 이름은?', options: ['캐럿 (CARAT)', '아미 (ARMY)', '모아 (MOA)', '엔진 (ENGENE)'], ans: 0, exp: '다이아몬드를 빛나게 하는 캐럿(CARAT)입니다.' },
+            { idol: 'seventeen', diff: 'easy', q: '세븐틴의 총괄 리더는?', options: ['에스쿱스', '정한', '호시', '우지'], ans: 0, exp: '에스쿱스가 총괄 리더입니다.' },
+            { idol: 'seventeen', diff: 'easy', q: '콘서트 앙코르에서 무한 반복되는 대표곡은?', options: ['아주 NICE', '손오공', '예쁘다', '만세'], ans: 0, exp: '무한 아나스로 유명한 아주 NICE입니다.' },
+            { idol: 'seventeen', diff: 'easy', q: '세븐틴의 인기 자체 콘텐츠 예능 이름은?', options: ['고잉 세븐틴', '달려라 세븐틴', '캐럿 랜드', '세븐틴 클럽'], ans: 0, exp: '고잉 세븐틴(GOING SEVENTEEN)입니다.' },
+            { idol: 'seventeen', diff: 'easy', q: '세븐틴의 막내 멤버는?', options: ['디노', '버논', '승관', '디에잇'], ans: 0, exp: '1999년생 디노가 막내입니다.' },
+
+            { idol: 'seventeen', diff: 'normal', q: '세븐틴의 3개 유닛 구성으로 올바른 것은?', options: ['힙합·보컬·퍼포먼스', '랩·댄스·비주얼', '형·동생·막내', '국내·해외·솔로'], ans: 0, exp: '힙합팀, 보컬팀, 퍼포먼스팀으로 구성됩니다.' },
+            { idol: 'seventeen', diff: 'normal', q: '세븐틴의 곡 대부분을 작곡하는 프로듀서 멤버는?', options: ['우지', '승관', '민규', '원우'], ans: 0, exp: '보컬팀 리더 우지가 프로듀싱을 맡고 있습니다.' },
+            { idol: 'seventeen', diff: 'normal', q: '유닛 부석순(BSS)의 멤버 3명은?', options: ['승관, 도겸, 호시', '정한, 조슈아, 준', '원우, 민규, 버논', '에스쿱스, 우지, 디노'], ans: 0, exp: '부승관, 이석민(도겸), 권순영(호시) 조합입니다.' },
+            { idol: 'seventeen', diff: 'normal', q: '멤버 호시가 본인을 닮았다고 밀고 있는 동물은?', options: ['호랑이', '햄스터', '강아지', '여우'], ans: 0, exp: '"호랑해" 시그니처 포즈로 유명합니다.' },
+            { idol: 'seventeen', diff: 'normal', q: '세븐틴의 공식 응원봉 이름은?', options: ['캐럿봉', '아미밤', '빙키봉', '에리디봉'], ans: 0, exp: '캐럿봉입니다.' },
+            { idol: 'seventeen', diff: 'normal', q: '세븐틴의 데뷔곡 제목은?', options: ['아낀다', '만세', '예쁘다', '울고 싶지 않아'], ans: 0, exp: '2015년 5월 "아낀다"로 데뷔했습니다.' },
+
+            { idol: 'seventeen', diff: 'hard', q: '총괄 리더 에스쿱스의 본명은 무엇인가요?', options: ['최승철', '윤정한', '홍지수', '권순영'], ans: 0, exp: '에스쿱스의 본명은 최승철입니다.' },
+            { idol: 'seventeen', diff: 'hard', q: '유닛 "부석순"이라는 이름은 세 멤버의 무엇을 따서 지었나요?', options: ['본명 한 글자씩', '생일 날짜', '고향 도시', '별명 앞글자'], ans: 0, exp: '부승관(부) + 이석민(석) + 권순영(순)의 본명에서 따왔습니다.' },
+            { idol: 'seventeen', diff: 'hard', q: '멤버 승관의 고향은 어디인가요?', options: ['제주도', '부산', '대구', '광주'], ans: 0, exp: '승관은 제주도 출신으로 "제주도의 아들"이라 불립니다.' },
+            { idol: 'seventeen', diff: 'hard', q: '가사 빈칸 (손오공): "I Luv My Team, I Luv My ___"', options: ['Crew', 'Fans', 'Dream', 'Stage'], ans: 0, exp: '"I Luv My Team, I Luv My Crew"입니다.' },
+            { idol: 'seventeen', diff: 'hard', q: '중국인 멤버 2명의 활동명은?', options: ['준 & 디에잇', '조슈아 & 버논', '원우 & 민규', '정한 & 우지'], ans: 0, exp: '준(문준휘)과 디에잇(서명호)이 중국인 멤버입니다.' },
+            { idol: 'seventeen', diff: 'hard', q: '세븐틴의 맏형 라인인 1995년생 동갑내기 3명은?', options: ['에스쿱스, 정한, 조슈아', '준, 호시, 원우', '우지, 디에잇, 민규', '도겸, 승관, 버논'], ans: 0, exp: '에스쿱스, 정한, 조슈아가 95년생 맏형 라인입니다.' },
+
+            // ================= BLACKPINK =================
+            { idol: 'blackpink', diff: 'easy', q: '블랙핑크의 공식 팬덤 이름은?', options: ['블링크 (BLINK)', '원스 (ONCE)', '마이 (MY)', '다이브 (DIVE)'], ans: 0, exp: '블링크(BLINK)입니다.' },
+            { idol: 'blackpink', diff: 'easy', q: '블랙핑크는 몇 인조 그룹인가요?', options: ['4명', '3명', '5명', '6명'], ans: 0, exp: '지수, 제니, 로제, 리사 4인조입니다.' },
+            { idol: 'blackpink', diff: 'easy', q: '블랙핑크의 데뷔곡은?', options: ['휘파람 / 붐바야', '뚜두뚜두', '불장난', 'Kill This Love'], ans: 0, exp: '휘파람과 붐바야 더블 타이틀로 데뷔했습니다.' },
+            { idol: 'blackpink', diff: 'easy', q: '로제가 브루노 마스와 함께 부른 글로벌 히트곡은?', options: ['APT.', 'On The Ground', 'FLOWER', 'SOLO'], ans: 0, exp: 'APT.입니다.' },
+            { idol: 'blackpink', diff: 'easy', q: '지수의 첫 솔로 앨범 타이틀곡은?', options: ['꽃 (FLOWER)', 'LALISA', 'MONEY', 'Gone'], ans: 0, exp: '지수의 솔로 데뷔곡은 꽃(FLOWER)입니다.' },
+            { idol: 'blackpink', diff: 'easy', q: '가장 먼저 솔로곡 "SOLO"를 발표한 멤버는?', options: ['제니', '로제', '리사', '지수'], ans: 0, exp: '제니가 2018년 첫 솔로로 데뷔했습니다.' },
+
+            { idol: 'blackpink', diff: 'normal', q: '멤버 리사의 출신 국가는?', options: ['태국', '베트남', '뉴질랜드', '호주'], ans: 0, exp: '리사는 태국 출신입니다.' },
+            { idol: 'blackpink', diff: 'normal', q: '블랙핑크의 공식 리더는 누구인가요?', options: ['리더가 없다', '지수', '제니', '로제'], ans: 0, exp: '블랙핑크는 공식 리더가 없는 그룹입니다.' },
+            { idol: 'blackpink', diff: 'normal', q: 'K-POP 최초 헤드라이너로 섰던 미국 대형 페스티벌은?', options: ['코첼라', '롤라팔루자', '서머소닉', '글래스턴베리'], ans: 0, exp: '2023년 코첼라 헤드라이너로 섰습니다.' },
+            { idol: 'blackpink', diff: 'normal', q: '로제가 태어나고 자란 국가는?', options: ['뉴질랜드 & 호주', '미국 & 캐나다', '영국 & 프랑스', '한국 & 일본'], ans: 0, exp: '뉴질랜드에서 태어나 호주에서 자랐습니다.' },
+            { idol: 'blackpink', diff: 'normal', q: '블랙핑크 멤버 중 가장 맏언니는?', options: ['지수', '제니', '로제', '리사'], ans: 0, exp: '1995년생 지수가 맏언니입니다.' },
+            { idol: 'blackpink', diff: 'normal', q: '블랙핑크 공식 응원봉의 모양은?', options: ['뿅망치 하트 모양', '왕관 모양', '별 모양', '장미 모양'], ans: 0, exp: '핑크색 하트 뿅망치 모양(뾱봉)입니다.' },
+
+            { idol: 'blackpink', diff: 'hard', q: '멤버 로제의 한국어 본명은 무엇인가요?', options: ['박채영', '김지수', '김제니', '이채린'], ans: 0, exp: '로제의 한국 본명은 박채영입니다.' },
+            { idol: 'blackpink', diff: 'hard', q: '멤버 리사의 태국어 본명은?', options: ['라리사 마노반', '쁘란쁘리야 리사', '나타폰 리사', '수파차야 리사'], ans: 0, exp: '라리사 마노반(Lalisa Manoban)입니다.' },
+            { idol: 'blackpink', diff: 'hard', q: '가사 빈칸 (뚜두뚜두): "착한 얼굴에 그렇지 못한 ___"', options: ['태도', '눈빛', '미소', '성격'], ans: 0, exp: '제니 랩 파트의 대표 가사입니다.' },
+            { idol: 'blackpink', diff: 'hard', q: '블랙핑크 멤버 중 동갑내기(97년생) 친구 조합은?', options: ['로제 & 리사', '지수 & 제니', '제니 & 로제', '지수 & 리사'], ans: 0, exp: '로제(2월)와 리사(3월)가 1997년생 동갑입니다.' },
+            { idol: 'blackpink', diff: 'hard', q: '제니가 데뷔 전 연습생 시절 피처링으로 참여했던 지드래곤의 곡은?', options: ['블랙 (Black)', '삐딱하게', '크레용', '무제'], ans: 0, exp: '2013년 지드래곤 정규 2집 수록곡 "블랙"에 피처링했습니다.' },
+            { idol: 'blackpink', diff: 'hard', q: '블랙핑크가 K-POP 걸그룹 최초로 20억 뷰를 돌파한 뮤직비디오는?', options: ['뚜두뚜두 (DDU-DU DDU-DU)', 'Kill This Love', '붐바야', 'How You Like That'], ans: 0, exp: '뚜두뚜두가 K-POP 그룹 최초 20억 뷰를 달성했습니다.' },
+
+            // ================= LE SSERAFIM =================
+            { idol: 'lesserafim', diff: 'easy', q: '르세라핌의 공식 팬덤 이름은?', options: ['피어나 (FEARNOT)', '버니즈 (Bunnies)', '다이브 (DIVE)', '마이 (MY)'], ans: 0, exp: '두려움 없이 피어난다는 의미의 피어나(FEARNOT)입니다.' },
+            { idol: 'lesserafim', diff: 'easy', q: '르세라핌의 리더는 누구인가요?', options: ['김채원', '사쿠라', '허윤진', '카즈하'], ans: 0, exp: '김채원이 리더를 맡고 있습니다.' },
+            { idol: 'lesserafim', diff: 'easy', q: '르세라핌의 데뷔곡 제목은?', options: ['FEARLESS', 'ANTIFRAGILE', 'UNFORGIVEN', 'EASY'], ans: 0, exp: '2022년 5월 FEARLESS로 데뷔했습니다.' },
+            { idol: 'lesserafim', diff: 'easy', q: '르세라핌의 막내 멤버는?', options: ['홍은채', '카즈하', '허윤진', '김채원'], ans: 0, exp: '2006년생 홍은채가 막내입니다.' },
+            { idol: 'lesserafim', diff: 'easy', q: '발레리나 출신 일본인 멤버는?', options: ['카즈하', '사쿠라', '홍은채', '허윤진'], ans: 0, exp: '카즈하는 네덜란드에서 발레를 전공했습니다.' },
+            { idol: 'lesserafim', diff: 'easy', q: '가사 빈칸 (ANTIFRAGILE): "더 높이 가줄게 내가 바랐던 ___"', options: ['세계 젤 위에', '꿈의 무대에', '빛나는 곳에', '하늘 끝까지'], ans: 0, exp: '"내가 바랐던 세계 젤 위에"입니다.' },
+
+            { idol: 'lesserafim', diff: 'normal', q: '팀명 LE SSERAFIM은 어떤 문장의 애너그램인가요?', options: ['IM FEARLESS', 'I AM STRONG', 'RISE UP FIRM', 'REAL SERAPH'], ans: 0, exp: 'IM FEARLESS의 철자를 재배열해 만들었습니다.' },
+            { idol: 'lesserafim', diff: 'normal', q: '김채원과 사쿠라가 르세라핌 전에 활동했던 그룹은?', options: ['아이즈원 (IZ*ONE)', '아이오아이', '트와이스', '여자친구'], ans: 0, exp: '아이즈원으로 활동했습니다.' },
+            { idol: 'lesserafim', diff: 'normal', q: '멤버 허윤진이 자라난 국가는 어디인가요?', options: ['미국 (뉴욕)', '캐나다', '호주', '영국'], ans: 0, exp: '한국에서 태어나 미국 뉴욕주에서 자랐습니다.' },
+            { idol: 'lesserafim', diff: 'normal', q: '르세라핌 멤버 중 맏언니는 누구인가요?', options: ['사쿠라', '김채원', '허윤진', '카즈하'], ans: 0, exp: '1998년생 사쿠라가 맏언니입니다.' },
+            { idol: 'lesserafim', diff: 'normal', q: '멤버 홍은채가 MC로 활약했던 음악방송 프로그램은?', options: ['뮤직뱅크', '인기가요', '쇼! 음악중심', '엠카운트다운'], ans: 0, exp: '뮤직뱅크 은행장(MC)으로 큰 사랑을 받았습니다.' },
+            { idol: 'lesserafim', diff: 'normal', q: '르세라핌 자체 콘텐츠 예능 이름은?', options: ['르니버스 (LENIVERSE)', '고잉 르세라핌', '피어나 TV', '핌둥이들'], ans: 0, exp: '르니버스(LENIVERSE)입니다.' },
+
+            { idol: 'lesserafim', diff: 'hard', q: '멤버 카즈하의 일본 풀네임 본명은?', options: ['나카무라 카즈하', '미야와키 카즈하', '사토 카즈하', '다나카 카즈하'], ans: 0, exp: '나카무라 카즈하(中村一葉)입니다.' },
+            { idol: 'lesserafim', diff: 'hard', q: '멤버 사쿠라의 일본 풀네임 본명은?', options: ['미야와키 사쿠라', '나카무라 사쿠라', '야부키 사쿠라', '혼다 사쿠라'], ans: 0, exp: '미야와키 사쿠라(宮脇咲良)입니다.' },
+            { idol: 'lesserafim', diff: 'hard', q: '멤버 허윤진의 영어 이름은 무엇인가요?', options: ['제니퍼 허 (Jennifer Huh)', '제시카 허', '줄리아 허', '재클린 허'], ans: 0, exp: '영어 이름은 제니퍼(Jennifer)입니다.' },
+            { idol: 'lesserafim', diff: 'hard', q: '가사 빈칸 (이브, 프시케 그리고 푸른 수염의 아내): "I\'m a mess, mess, mess, ___"', options: ['mess, mess, mess, mess', 'yeah, yeah, yeah, yeah', 'dance, dance, dance, dance', 'now, now, now, now'], ans: 0, exp: 'mess가 총 7번 반복되는 중독적인 파트입니다.' },
+            { idol: 'lesserafim', diff: 'hard', q: '멤버 김채원의 어머니로 알려진 연극배우는?', options: ['이란희', '김성령', '박해미', '전미도'], ans: 0, exp: '연극배우 이란희 씨의 딸입니다.' },
+            { idol: 'lesserafim', diff: 'hard', q: '멤버 사쿠라가 취미로 직접 만들어 멤버들에게 선물해 화제가 된 아이템은?', options: ['뜨개질 모자 & 가방', '도자기 컵', '수제 향수', '가죽 지갑'], ans: 0, exp: '뜨개질 장인으로 불릴 만큼 뛰어난 손뜨개 실력을 가지고 있습니다.' },
+
+            // ================= BOYNEXTDOOR (보넥도) =================
+            { idol: 'boynextdoor', diff: 'easy', q: '보이넥스트도어(BOYNEXTDOOR)의 공식 팬덤 이름은?', options: ['원도어 (ONEDOOR)', '캐럿 (CARAT)', '모아 (MOA)', '브리즈 (BRIIZE)'], ans: 0, exp: '세상을 향한 하나의 문이라는 의미의 원도어(ONEDOOR)입니다.' },
+            { idol: 'boynextdoor', diff: 'easy', q: '보이넥스트도어는 총 몇 인조 보이그룹인가요?', options: ['6명', '5명', '7명', '8명'], ans: 0, exp: '성호, 리우, 명재현, 태산, 이한, 운학 총 6인조입니다.' },
+            { idol: 'boynextdoor', diff: 'easy', q: '보이넥스트도어의 리더는 누구인가요?', options: ['명재현', '성호', '태산', '운학'], ans: 0, exp: '명재현이 팀의 리더를 맡고 있습니다.' },
+            { idol: 'boynextdoor', diff: 'easy', q: '보이넥스트도어의 막내 멤버는?', options: ['운학', '이한', '태산', '리우'], ans: 0, exp: '2006년생 운학이 팀의 막내입니다.' },
+            { idol: 'boynextdoor', diff: 'easy', q: '보이넥스트도어의 소속사 KOZ 엔터테인먼트의 수장 프로듀서는?', options: ['지코 (ZICO)', '박진영', '방시혁', '유희열'], ans: 0, exp: '지코(ZICO)가 설립한 KOZ 엔터테인먼트 소속입니다.' },
+            { idol: 'boynextdoor', diff: 'easy', q: '다음 중 보이넥스트도어의 노래가 아닌 것은?', options: ['첫 만남은 계획대로 되지 않아', '뭣 같아', 'Earth, Wind & Fire', '오늘만 I LOVE YOU'], ans: 0, exp: '"첫 만남은 계획대로 되지 않아"는 TWS(투어스)의 데뷔곡입니다.' },
+
+            { idol: 'boynextdoor', diff: 'normal', q: '보이넥스트도어 멤버 중 가장 맏형은 누구인가요?', options: ['성호', '리우', '명재현', '태산'], ans: 0, exp: '2003년 9월생 성호가 맏형입니다.' },
+            { idol: 'boynextdoor', diff: 'normal', q: '보이넥스트도어의 데뷔 싱글 타이틀곡 3곡에 포함되지 않는 곡은?', options: ['뭣 같아', '돌아버리겠다', 'One and Only', 'Serenade'], ans: 0, exp: '데뷔 싱글 WHO!의 트리플 타이틀은 돌아버리겠다, One and Only, Serenade입니다.' },
+            { idol: 'boynextdoor', diff: 'normal', q: '멤버 이한이 유독 사랑하여 별명까지 생긴 취미/관심사는?', options: ['물고기 (열대어 키우기)', '공룡 피규어', '우표 수집', '천체 관측'], ans: 0, exp: '물고기를 좋아해 "물고기 왕자" 등의 별명이 있습니다.' },
+            { idol: 'boynextdoor', diff: 'normal', q: '보이넥스트도어 공식 응원봉의 이름은?', options: ['원도어봉 (ONEDOOR)', '문고리봉', '넥스트봉', '보이봉'], ans: 0, exp: '집과 문 모양을 모티브로 한 공식 응원봉입니다.' },
+            { idol: 'boynextdoor', diff: 'normal', q: '리더 명재현이 MC로 활약했던 음악방송 프로그램은?', options: ['엠카운트다운', '뮤직뱅크', '쇼! 음악중심', '더쇼'], ans: 0, exp: '엠카운트다운 MC(멍또캣 조합)로 활약했습니다.' },
+            { idol: 'boynextdoor', diff: 'normal', q: '2025년 초 발매되어 음원 차트 역주행 및 1위를 기록한 디지털 싱글 곡은?', options: ['오늘만 I LOVE YOU', '부모님 관람불가', 'Nice Guy', '우리집'], ans: 0, exp: '"오늘만 I LOVE YOU"가 큰 사랑을 받았습니다.' },
+
+            { idol: 'boynextdoor', diff: 'hard', q: '멤버 리우의 본명은 무엇인가요?', options: ['이상혁', '박성호', '한동민', '김동현'], ans: 0, exp: '리우의 본명은 이상혁입니다.' },
+            { idol: 'boynextdoor', diff: 'hard', q: '멤버 태산의 본명은 무엇인가요?', options: ['한동민', '김운학', '명재현', '박성호'], ans: 0, exp: '태산의 본명은 한동민입니다.' },
+            { idol: 'boynextdoor', diff: 'hard', q: '멤버 이한의 본명은 무엇인가요?', options: ['김동현', '이상혁', '한동민', '김운학'], ans: 0, exp: '이한의 본명은 김동현입니다.' },
+            { idol: 'boynextdoor', diff: 'hard', q: '보이넥스트도어의 2004년생 동갑내기(공포즈) 멤버 2명은?', options: ['태산 & 이한', '성호 & 리우', '리우 & 명재현', '이한 & 운학'], ans: 0, exp: '태산(8월)과 이한(10월)이 2004년생 동갑내기입니다.' },
+            { idol: 'boynextdoor', diff: 'hard', q: '멤버 성호와 리우가 속한 2003년생 동갑내기 맏형 라인 조합의 애칭은?', options: ['맏형즈 (성리)', '구오즈', '막내즈', '명태즈'], ans: 0, exp: '2003년생 동갑내기 성호와 리우입니다.' },
+            { idol: 'boynextdoor', diff: 'hard', q: '곡 "Earth, Wind & Fire"에서 빠른 속사포 랩/보컬로 화제가 된 파트의 특징은?', options: ['자체 배속(Sped-up) 구간', '무반주 아카펠라 구간', '거꾸로 재생 구간', '휘파람 구간'], ans: 0, exp: '라이브로 소화하는 초고속 자체 배속(Sped-up) 구간이 시그니처입니다.' },
+
+            // ================= ILLIT (아일릿) =================
+            { idol: 'illit', diff: 'easy', q: '아일릿(ILLIT)의 공식 팬덤 이름은?', options: ['글릿 (GLLIT)', '버니즈 (Bunnies)', '피어나 (FEARNOT)', '다이브 (DIVE)'], ans: 0, exp: '아일릿을 반짝이게 하는 존재라는 뜻의 글릿(GLLIT)입니다.' },
+            { idol: 'illit', diff: 'easy', q: '아일릿의 메가 히트 데뷔곡 제목은?', options: ['Magnetic', 'Cherish (My Love)', 'Tick-Tack', 'Lucky Girl Syndrome'], ans: 0, exp: '2024년 3월 Magnetic으로 데뷔해 글로벌 돌풍을 일으켰습니다.' },
+            { idol: 'illit', diff: 'easy', q: '아일릿은 총 몇 인조 걸그룹인가요?', options: ['5명', '4명', '6명', '7명'], ans: 0, exp: '윤아, 민주, 모카, 원희, 이로하 총 5인조 걸그룹입니다.' },
+            { idol: 'illit', diff: 'easy', q: '가사 빈칸 (Magnetic): "Baby, I\'m just trying to play it cool, But I just can\'t hide that I want ___"', options: ['you', 'love', 'more', 'all'], ans: 0, exp: '"But I just can\'t hide that I want you"가 대표 후렴구입니다.' },
+            { idol: 'illit', diff: 'easy', q: '아일릿 멤버 중 막내는 누구인가요?', options: ['이로하', '원희', '모카', '민주'], ans: 0, exp: '2008년생 이로하가 팀의 막내입니다.' },
+            { idol: 'illit', diff: 'easy', q: '아일릿 멤버 중 맏언니는 누구인가요?', options: ['윤아', '민주', '모카', '원희'], ans: 0, exp: '2004년 1월생 윤아가 맏언니입니다.' },
+
+            { idol: 'illit', diff: 'normal', q: '아일릿이 결성된 JTBC 서바이벌 오디션 프로그램의 이름은?', options: ['알유넥스트 (R U Next?)', '아이랜드 (I-LAND)', '걸스플래닛999', '프로듀스48'], ans: 0, exp: '2023년 방영된 서바이벌 프로그램 R U Next?를 통해 결성되었습니다.' },
+            { idol: 'illit', diff: 'normal', q: '아일릿 멤버 중 일본인 멤버 2명의 조합은?', options: ['모카 & 이로하', '윤아 & 민주', '민주 & 원희', '모카 & 원희'], ans: 0, exp: '모카(후쿠오카)와 이로하(도쿄) 2명이 일본인 멤버입니다.' },
+            { idol: 'illit', diff: 'normal', q: '미니 2집 "I\'LL LIKE YOU"의 타이틀곡 제목은?', options: ['Cherish (My Love)', 'Magnetic', 'Midnight Fiction', 'My World'], ans: 0, exp: '사랑니를 모티브로 한 타이틀곡 Cherish (My Love)입니다.' },
+            { idol: 'illit', diff: 'normal', q: '멤버 원희의 고향으로 알려진 경상남도의 도시는?', options: ['창원시', '진주시', '거제시', '통영시'], ans: 0, exp: '원희는 부산에서 태어나 경상남도 창원시에서 자랐습니다.' },
+            { idol: 'illit', diff: 'normal', q: '아일릿의 소속사 레이블 이름은 무엇인가요?', options: ['빌리프랩 (BELIFT LAB)', '어도어 (ADOR)', '쏘스뮤직 (SOURCE MUSIC)', '플레디스 (PLEDIS)'], ans: 0, exp: '하이브 산하 레이블 빌리프랩 소속입니다.' },
+            { idol: 'illit', diff: 'normal', q: '아일릿 자체 콘텐츠 예능 프로그램의 이름은?', options: ['SUPER ILLIT (슈퍼 아일릿)', '고잉 아일릿', '글릿 TV', '아일릿 월드'], ans: 0, exp: '자체 예능 프로그램 이름은 SUPER ILLIT입니다.' },
+
+            { idol: 'illit', diff: 'hard', q: '멤버 모카의 일본 풀네임 본명은 무엇인가요?', options: ['사카이 모카', '호카조노 모카', '나카무라 모카', '미야와키 모카'], ans: 0, exp: '모카의 본명은 사카이 모카(境 萌花)입니다.' },
+            { idol: 'illit', diff: 'hard', q: '막내 이로하의 일본 풀네임 본명은 무엇인가요?', options: ['호카조노 이로하', '사카이 이로하', '사토 이로하', '다나카 이로하'], ans: 0, exp: '이로하의 본명은 호카조노 이로하(外園 彩羽)입니다.' },
+            { idol: 'illit', diff: 'hard', q: '가사 빈칸 (Magnetic): "슈퍼 이끌림, Wait a minute 이게 뭐지? 내 심장이 ___"', options: ['쿵쿵대', '두근대', '터질 듯해', '뛰어가'], ans: 0, exp: '"Wait a minute 이게 뭐지? 내 심장이 쿵쿵대"입니다.' },
+            { idol: 'illit', diff: 'hard', q: '멤버 민주의 본명과 생년월일이 올바르게 짝지어진 것은?', options: ['박민주 · 2004년 5월 11일', '김민주 · 2004년 1월 15일', '이민주 · 2005년 3월 10일', '박민주 · 2007년 6월 26일'], ans: 0, exp: '박민주, 2004년 5월 11일생입니다.' },
+            { idol: 'illit', diff: 'hard', q: '데뷔 앨범 "SUPER REAL ME"의 수록곡으로 상큼한 분위기의 후속 활동곡은?', options: ['Lucky Girl Syndrome', 'Pimple', 'IYKYK', 'Almond Chocolate'], ans: 0, exp: '데뷔 앨범 수록곡 Lucky Girl Syndrome으로 후속 활동을 펼쳤습니다.' },
+            { idol: 'illit', diff: 'hard', q: '아일릿 공식 응원봉(글릿봉)의 가장 독특한 커스텀 특징은?', options: ['헤드 파츠(장식)를 교체할 수 있다', '손잡이가 접힌다', '블루투스 스피커가 내장되어 있다', '향기가 난다'], ans: 0, exp: '별과 꽃 등 상단 파츠를 취향대로 교체해 꾸밀 수 있는 구조가 특징입니다.' }
+        ];
+
+        // 앱 상태 관리
+        let state = {
+            idol: 'bts',
+            diff: 'normal',
+            count: 5,
+            sound: true,
+            questions: [],
+            idx: 0,
+            score: 0,
+            hearts: Infinity,
+            timerId: null,
+            timeLeft: 0,
+            locked: false,
+            records: []
+        };
+
+        // 효과음 (Tone.js)
+        let synth = null;
+        function playSfx(type) {
+            if (!state.sound) return;
+            try {
+                if (!synth && typeof Tone !== 'undefined') {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -12;
+                }
+                if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                if (type === 'tap') synth.triggerAttackRelease('C5', '32n', now);
+                if (type === 'ok') {
+                    synth.triggerAttackRelease('E5', '16n', now);
+                    synth.triggerAttackRelease('G5', '8n', now + 0.07);
+                }
+                if (type === 'no') synth.triggerAttackRelease('Eb4', '8n', now);
+                if (type === 'done') synth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            state.sound = !state.sound;
+            document.getElementById('soundIcon').textContent = state.sound ? '🔊' : '🔇';
+            if (state.sound) playSfx('tap');
+        }
+
+        // 하단 탭 전환
+        function switchTab(tab) {
+            playSfx('tap');
+            const homeView = document.getElementById('tabHome');
+            const histView = document.getElementById('tabHistory');
+            const navHome = document.getElementById('navHome');
+            const navHist = document.getElementById('navHistory');
+
+            if (tab === 'home') {
+                homeView.classList.remove('hidden');
+                histView.classList.add('hidden');
+                navHome.classList.add('active');
+                navHist.classList.remove('active');
+            } else {
+                homeView.classList.add('hidden');
+                histView.classList.remove('hidden');
+                navHome.classList.remove('active');
+                navHist.classList.add('active');
+                renderRecords();
+            }
+        }
+
+        // 홈 화면 아이돌 카드 리스트 렌더링
+        function renderIdolCards() {
+            const list = document.getElementById('idolCardList');
+            list.innerHTML = '';
+            IDOLS.forEach(idol => {
+                const item = document.createElement('div');
+                item.onclick = () => openSheet(idol.id);
+                item.className = 'idol-card';
+                item.innerHTML = `
+                    <div class="idol-card-left">
+                        <div class="idol-icon-box" style="background-color: ${idol.bgColor};">
+                            ${idol.emoji}
+                        </div>
+                        <div>
+                            <h4 class="idol-name">${idol.name}</h4>
+                            <p class="idol-desc">${idol.desc}</p>
+                        </div>
+                    </div>
+                    <div class="idol-arrow">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // 바텀 시트 열기/닫기
+        function openSheet(idolId) {
+            playSfx('tap');
+            state.idol = idolId;
+            if (idolId === 'all') {
+                document.getElementById('sheetEmoji').textContent = '🎲';
+                document.getElementById('sheetName').textContent = '전체 랜덤 퀴즈';
+            } else {
+                const found = IDOLS.find(i => i.id === idolId);
+                document.getElementById('sheetEmoji').textContent = found.emoji;
+                document.getElementById('sheetName').textContent = found.name;
+            }
+            document.getElementById('bottomSheetBackdrop').classList.remove('hidden');
+            document.getElementById('bottomSheet').classList.remove('hidden');
+        }
+
+        function closeSheet() {
+            document.getElementById('bottomSheetBackdrop').classList.add('hidden');
+            document.getElementById('bottomSheet').classList.add('hidden');
+        }
+
+        // 난이도 및 개수 선택
+        function selectDiff(d) {
+            playSfx('tap');
+            state.diff = d;
+            const hints = {
+                easy: '🌱 시간 제한 없음 · 입덕/대중 퀴즈',
+                normal: '⏱️ 15초 제한 · 팬덤 상식 퀴즈',
+                hard: '👑 10초 제한 · ❤️ 하트 2개 · 고인물 퀴즈'
+            };
+            document.getElementById('diffRuleHint').textContent = hints[d];
+
+            ['easy', 'normal', 'hard'].forEach(key => {
+                const btn = document.getElementById(`btn-diff-${key}`);
+                if (key === d) btn.classList.add('selected');
+                else btn.classList.remove('selected');
+            });
+        }
+
+        function selectCount(c) {
+            playSfx('tap');
+            state.count = c;
+            [3, 5, 7, 10].forEach(num => {
+                const btn = document.getElementById(`btn-cnt-${num}`);
+                if (num === c) btn.classList.add('selected');
+                else btn.classList.remove('selected');
+            });
+        }
+
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        // 퀴즈 시작
+        function startQuiz() {
+            playSfx('tap');
+            closeSheet();
+            clearInterval(state.timerId);
+
+            let pool = QUIZZES.filter(q => {
+                const okIdol = state.idol === 'all' || q.idol === state.idol;
+                const okDiff = q.diff === state.diff;
+                return okIdol && okDiff;
+            });
+
+            const picked = shuffle(pool).slice(0, state.count);
+            state.questions = picked.map(item => {
+                const answerStr = item.options[item.ans];
+                const mixed = shuffle(item.options);
+                return {
+                    ...item,
+                    options: mixed,
+                    ans: mixed.indexOf(answerStr)
+                };
+            });
+
+            state.idx = 0;
+            state.score = 0;
+            state.hearts = state.diff === 'hard' ? 2 : Infinity;
+            state.locked = false;
+
+            document.getElementById('quizResultView').classList.add('hidden');
+            document.getElementById('quizPlayView').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function exitQuiz() {
+            playSfx('tap');
+            clearInterval(state.timerId);
+            document.getElementById('quizPlayView').classList.add('hidden');
+        }
+
+        // 상단 상태바 업데이트
+        function updateStatusBar() {
+            const heartsEl = document.getElementById('heartsDisplay');
+            const timerEl = document.getElementById('timerDisplay');
+
+            if (state.diff === 'hard') {
+                heartsEl.innerHTML = '❤️'.repeat(state.hearts) + '🖤'.repeat(Math.max(0, 2 - state.hearts));
+            } else {
+                heartsEl.innerHTML = '<span style="color: #94a3b8;">❤️ 라이프 무제한</span>';
+            }
+
+            if (state.diff === 'easy') {
+                timerEl.textContent = '⏱️ 시간 무제한';
+                timerEl.className = 'timer-pill';
+            } else {
+                timerEl.textContent = `⏱️ ${state.timeLeft}초`;
+                timerEl.className = state.timeLeft <= 4 ? 'timer-pill danger' : 'timer-pill active';
+            }
+        }
+
+        function startQuestionTimer() {
+            clearInterval(state.timerId);
+            if (state.diff === 'easy') {
+                updateStatusBar();
+                return;
+            }
+            state.timeLeft = state.diff === 'normal' ? 15 : 10;
+            updateStatusBar();
+
+            state.timerId = setInterval(() => {
+                if (state.locked) {
+                    clearInterval(state.timerId);
+                    return;
+                }
+                state.timeLeft--;
+                updateStatusBar();
+                if (state.timeLeft <= 0) {
+                    clearInterval(state.timerId);
+                    checkAnswer(-1);
+                }
+            }, 1000);
+        }
+
+        // 문제 표시
+        function renderQuestion() {
+            const q = state.questions[state.idx];
+            const total = state.questions.length;
+            state.locked = false;
+
+            const idolInfo = IDOLS.find(i => i.id === q.idol);
+            const diffLabel = { easy: '🌱 쉬움', normal: '🔥 보통', hard: '👑 어려움' }[q.diff];
+            document.getElementById('quizTag').textContent = `${idolInfo ? idolInfo.name.split(' ')[0] : '전체'} · ${diffLabel}`;
+            document.getElementById('curNum').textContent = state.idx + 1;
+            document.getElementById('totNum').textContent = total;
+            document.getElementById('quizProgressBar').style.width = `${((state.idx + 1) / total) * 100}%`;
+
+            document.getElementById('questionText').textContent = q.q;
+            document.getElementById('feedbackBox').classList.add('hidden');
+
+            const box = document.getElementById('optionsContainer');
+            box.innerHTML = '';
+
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.onclick = () => checkAnswer(i);
+                btn.className = 'quiz-opt';
+                btn.innerHTML = `
+                    <span class="opt-num">${i + 1}</span>
+                    <span>${opt}</span>
+                `;
+                box.appendChild(btn);
+            });
+
+            startQuestionTimer();
+        }
+
+        // 정답 체크
+        function checkAnswer(chosen) {
+            if (state.locked) return;
+            state.locked = true;
+            clearInterval(state.timerId);
+
+            const q = state.questions[state.idx];
+            const isTimeout = chosen === -1;
+            const isOk = chosen === q.ans;
+
+            if (isOk) {
+                state.score++;
+                playSfx('ok');
+            } else {
+                playSfx('no');
+                if (state.diff === 'hard') {
+                    state.hearts = Math.max(0, state.hearts - 1);
+                    updateStatusBar();
+                }
+            }
+
+            const btns = document.querySelectorAll('.quiz-opt');
+            btns.forEach((b, i) => {
+                b.disabled = true;
+                if (i === q.ans) {
+                    b.className = 'quiz-opt correct';
+                } else if (i === chosen && !isOk) {
+                    b.className = 'quiz-opt wrong';
+                } else {
+                    b.className = 'quiz-opt dimmed';
+                }
+            });
+
+            const gameOverByHearts = state.diff === 'hard' && state.hearts <= 0;
+
+            document.getElementById('fbEmoji').textContent = isOk ? '⭕' : (isTimeout ? '⏰' : '❌');
+            document.getElementById('fbTitle').textContent = isOk
+                ? '정답이에요!'
+                : (gameOverByHearts ? '하트 소진! 게임 오버' : (isTimeout ? '시간 초과!' : '아쉬워요, 오답!'));
+            document.getElementById('fbTitle').style.color = isOk ? '#059669' : '#e11d48';
+            document.getElementById('fbDesc').textContent = q.exp;
+            document.getElementById('nextBtn').textContent = (gameOverByHearts || state.idx === state.questions.length - 1) ? '결과 보기' : '다음 문제';
+            document.getElementById('feedbackBox').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            playSfx('tap');
+            const gameOverByHearts = state.diff === 'hard' && state.hearts <= 0;
+            if (!gameOverByHearts && state.idx < state.questions.length - 1) {
+                state.idx++;
+                renderQuestion();
+            } else {
+                showResult(gameOverByHearts);
+            }
+        }
+
+        // 결과 화면
+        function showResult(isGameOver = false) {
+            playSfx('done');
+            clearInterval(state.timerId);
+            document.getElementById('quizPlayView').classList.add('hidden');
+            document.getElementById('quizResultView').classList.remove('hidden');
+
+            const total = state.questions.length;
+            const ratio = state.score / total;
+            document.getElementById('resTotal').textContent = total;
+            document.getElementById('resScore').textContent = state.score;
+
+            if (isGameOver) {
+                document.getElementById('resEmoji').textContent = '💔';
+                document.getElementById('resBadge').textContent = '어려움 모드 탈락';
+                document.getElementById('resSub').textContent = '하트가 모두 소진되었어요! 다시 도전해보세요.';
+            } else if (ratio === 1) {
+                document.getElementById('resEmoji').textContent = '👑';
+                document.getElementById('resBadge').textContent = '만점 달성!';
+                document.getElementById('resSub').textContent = '완벽해요! 진정한 찐팬으로 인정합니다.';
+                if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+            } else if (ratio >= 0.7) {
+                document.getElementById('resEmoji').textContent = '💖';
+                document.getElementById('resBadge').textContent = '우수 성적';
+                document.getElementById('resSub').textContent = '조금만 더 하면 만점이에요!';
+            } else {
+                document.getElementById('resEmoji').textContent = '🌱';
+                document.getElementById('resBadge').textContent = '입덕 단계';
+                document.getElementById('resSub').textContent = '다시 도전해서 점수를 높여보세요!';
+            }
+
+            const groupName = state.idol === 'all' ? '전체 랜덤' : IDOLS.find(i => i.id === state.idol).name.split(' ')[0];
+            const diffName = { easy: '쉬움', normal: '보통', hard: '어려움' }[state.diff];
+            state.records.unshift({
+                group: groupName,
+                diff: diffName,
+                score: state.score,
+                total: total,
+                time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+            });
+        }
+
+        function finishToHome() {
+            playSfx('tap');
+            document.getElementById('quizResultView').classList.add('hidden');
+            switchTab('home');
+        }
+
+        function renderRecords() {
+            const box = document.getElementById('historyList');
+            if (state.records.length === 0) return;
+            box.innerHTML = '';
+            state.records.forEach(r => {
+                const card = document.createElement('div');
+                card.className = 'record-card';
+                card.innerHTML = `
+                    <div>
+                        <p style="font-weight: 800; color: #0f172a; font-size: 14px;">${r.group} <span style="font-size: 12px; font-weight: 600; color: #94a3b8;">· ${r.diff}</span></p>
+                        <p style="font-size: 11px; color: #94a3b8; margin-top: 2px;">${r.time} 완료</p>
+                    </div>
+                    <div class="record-badge">${r.score} / ${r.total}</div>
+                `;
+                box.appendChild(card);
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderIdolCards();
+        });
+    </script>
+</body>
+</html>
